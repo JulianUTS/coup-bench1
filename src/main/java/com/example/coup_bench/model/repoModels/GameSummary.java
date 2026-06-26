@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-@Document(collection = "game_summaries")
+@Document(collection = "game_summaries_test")
 public class GameSummary {
 
     @Id
