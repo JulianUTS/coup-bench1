@@ -21,16 +21,20 @@ public class AiGameRunner {
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
     private final CoupService coup;
+    private int memoryIndex = 0;
 
     private void pushMemory(Game game) {
         if (game.getGameMemory().isEmpty()) return;
+        if (game.getGameMemory().size() == memoryIndex) return;
+        while (memoryIndex < game.getGameMemory().size()) {
+            String entry = game.getGameMemory().get(memoryIndex);
 
-        String entry = game.getGameMemory().getLast();
+            Map<String, Object> json = new HashMap<>();
+            json.put("text", entry);
 
-        Map<String, Object> json = new HashMap<>();
-        json.put("text", entry);
-
-        messagingTemplate.convertAndSend("/topic/game-memory", (Object) json);
+            messagingTemplate.convertAndSend("/topic/game-memory", (Object) json);
+            this.memoryIndex++;
+        }
     }
 
 
@@ -58,7 +62,6 @@ public class AiGameRunner {
             case INVALID -> coup.invalidGame(game);
             case NEXT_TURN -> coup.nextTurn(game);
             case ENDGAME -> coup.endGame(game);
-
         }
         pushMemory(game);
     }

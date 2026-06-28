@@ -18,7 +18,7 @@ export default function useGameMemoryStream() {
                     const newEntry = JSON.parse(msg.body);
                     console.log("Received:", newEntry);
 
-                    setMemory((prev) => [...prev, newEntry]);
+                    setMemory((prev) => [...prev, newEntry.text]);
                 });
             },
             onStompError: (frame) => {

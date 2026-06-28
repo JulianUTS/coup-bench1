@@ -2,9 +2,46 @@ import React, { useState } from "react";
 import axios from "axios";
 import useGameMemoryStream from "../ws/useGameMemoryStream";
 
+const PROVIDERS = ["openai", "claude", "deepseek", "grok", "gemini"];
+const PERSONALITIES = ["aggressive", "defensive", "analytical", "chaotic", "default", "opportunistic"];
+
 export default function StartPage() {
     const [loading, setLoading] = useState(false);
+    const [agentCount, setAgentCount] = useState(2);
+
+    const [agents, setAgents] = useState([
+        { provider: "openai", personality: "default" },
+        { provider: "claude", personality: "default" }
+    ]);
+
     const memory = useGameMemoryStream();
+
+    // Update agent list when agentCount changes
+    function handleAgentCountChange(e) {
+        const count = Number(e.target.value);
+        setAgentCount(count);
+
+        setAgents(prev => {
+            const updated = [...prev];
+
+            // Add new agents if needed
+            while (updated.length < count) {
+                updated.push({ provider: "openai", personality: "default" });
+            }
+
+            // Remove extra agents
+            return updated.slice(0, count);
+        });
+    }
+
+    // Update provider/personality for a specific agent
+    function updateAgent(index, field, value) {
+        setAgents(prev => {
+            const updated = [...prev];
+            updated[index][field] = value;
+            return updated;
+        });
+    }
 
     async function handleStart() {
         setLoading(true);
@@ -16,10 +53,7 @@ export default function StartPage() {
                     gamesCompleted: 0,
                     seed: 0,
                     trial: "front_end_test",
-                    players: [
-                        { provider: "claude", personality: "aggressive" },
-                        { provider: "openai", personality: "aggressive" }
-                    ]
+                    players: agents
                 }
             ]
         };
@@ -29,15 +63,77 @@ export default function StartPage() {
     }
 
     return (
-        <div>
-            <button onClick={handleStart}>
-                {loading ? "Simulating..." : "Start"}
+        <div style={{ padding: 20 }}>
+            <h2>Simulation Setup</h2>
+
+            {/* Number of agents */}
+            <div style={{ marginBottom: 20 }}>
+                <label>Number of Agents: </label>
+                <select value={agentCount} onChange={handleAgentCountChange}>
+                    {[2, 3, 4, 5, 6].map(n => (
+                        <option key={n} value={n}>{n}</option>
+                    ))}
+                </select>
+            </div>
+
+            {/* Agent rows */}
+            {agents.map((agent, i) => (
+                <div key={i} style={{ marginBottom: 15, padding: 10, border: "1px solid #ccc", borderRadius: 6 }}>
+                    <strong>Agent {i + 1}</strong>
+
+                    <div style={{ marginTop: 8 }}>
+                        <label>Provider: </label>
+                        <select
+                            value={agent.provider}
+                            onChange={(e) => updateAgent(i, "provider", e.target.value)}
+                        >
+                            {PROVIDERS.map(p => (
+                                <option key={p} value={p}>{p}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div style={{ marginTop: 8 }}>
+                        <label>Personality: </label>
+                        <select
+                            value={agent.personality}
+                            onChange={(e) => updateAgent(i, "personality", e.target.value)}
+                        >
+                            {PERSONALITIES.map(p => (
+                                <option key={p} value={p}>{p}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+            ))}
+
+            {/* Start button */}
+            <button onClick={handleStart} disabled={loading}>
+                {loading ? "Simulating..." : "Start Simulation"}
             </button>
 
-            <h2>Game Memory Stream</h2>
-            <pre>{JSON.stringify(memory, null, 2)}</pre>
+            {/* Memory log */}
+            <div style={{ marginTop: 20 }}>
+                {memory.map((m, i) => (
+                    <div key={i} style={{ marginBottom: 6 }}>
+                        {m}
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }
+
+//     return (
+//         <div>
+//             <button onClick={handleStart}>
+//                 {loading ? "Simulating..." : "Start"}
+//             </button>
+//
+//             <h2>Game Memory Stream</h2>
+//             <pre>{JSON.stringify(memory, null, 2)}</pre>
+//         </div>
+//     );
+// }
 
 

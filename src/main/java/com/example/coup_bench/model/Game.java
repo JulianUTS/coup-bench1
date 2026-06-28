@@ -1,6 +1,8 @@
 package com.example.coup_bench.model;
 
 import com.example.coup_bench.model.Enums.GameState;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -22,6 +24,8 @@ public class Game {
     private int currentPlayerIndex = 0;
     private GameState state = GameState.WAITING_FOR_PLAYERS;
     private int turn = 0;
+
+
 
 
 
