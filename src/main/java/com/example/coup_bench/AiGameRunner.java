@@ -7,15 +7,32 @@ import com.example.coup_bench.model.Enums.ActionType;
 import com.example.coup_bench.model.Enums.GameState;
 import com.example.coup_bench.service.AiActionService;
 import com.example.coup_bench.service.CoupService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Predicate;
 
 
 @Service
 public class AiGameRunner {
-
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
     private final CoupService coup;
+
+    private void pushMemory(Game game) {
+        if (game.getGameMemory().isEmpty()) return;
+
+        String entry = game.getGameMemory().getLast();
+
+        Map<String, Object> json = new HashMap<>();
+        json.put("text", entry);
+
+        messagingTemplate.convertAndSend("/topic/game-memory", (Object) json);
+    }
+
 
 
 
@@ -24,6 +41,7 @@ public class AiGameRunner {
     }
 
     public void runGame(Game game) {
+        pushMemory(game);
         while(!gameFinished(game) && !gameWaitingForHuman(game)) {
             //System.out.println(game.getState().toString());
             nextMove(game);
@@ -42,6 +60,7 @@ public class AiGameRunner {
             case ENDGAME -> coup.endGame(game);
 
         }
+        pushMemory(game);
     }
 
     public boolean gameFinished(Game game) {

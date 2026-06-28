@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import axios from "axios";
+import useGameMemoryStream from "../ws/useGameMemoryStream";
 
 export default function StartPage() {
     const [loading, setLoading] = useState(false);
+    const memory = useGameMemoryStream();
 
     async function handleStart() {
         setLoading(true);
@@ -22,43 +24,20 @@ export default function StartPage() {
             ]
         };
 
-        try {
-            const res = await axios.post("http://localhost:8080/ai/simulate", body);
-            console.log("Simulation result:", res.data);
-            alert("Simulation complete! Check console.");
-        } catch (err) {
-            console.error("Simulation failed:", err);
-            alert("Simulation failed. Check console.");
-        } finally {
-            setLoading(false);
-        }
+        await axios.post("http://localhost:8080/ai/simulate", body);
+        setLoading(false);
     }
 
     return (
-        <div style={styles.container}>
-            <button style={styles.button} onClick={handleStart} disabled={loading}>
+        <div>
+            <button onClick={handleStart}>
                 {loading ? "Simulating..." : "Start"}
             </button>
+
+            <h2>Game Memory Stream</h2>
+            <pre>{JSON.stringify(memory, null, 2)}</pre>
         </div>
     );
 }
 
-const styles = {
-    container: {
-        height: "100vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        background: "#f5f5f5",
-    },
-    button: {
-        padding: "16px 40px",
-        fontSize: "24px",
-        cursor: "pointer",
-        border: "none",
-        borderRadius: "8px",
-        background: "#333",
-        color: "white",
-    },
-};
 

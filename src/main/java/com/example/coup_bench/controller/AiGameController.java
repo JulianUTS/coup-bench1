@@ -11,6 +11,8 @@ import com.example.coup_bench.repo.CurrentGameRepository;
 import com.example.coup_bench.repo.InvalidGameRepository;
 import com.example.coup_bench.service.CoupService;
 import com.example.coup_bench.util.RepoUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
