@@ -7,6 +7,7 @@ const PERSONALITIES = ["aggressive", "defensive", "analytical", "chaotic", "defa
 
 export default function StartPage() {
     const [loading, setLoading] = useState(false);
+    const [running, setRunning] = useState(false);
     const [agentCount, setAgentCount] = useState(2);
 
     const [agents, setAgents] = useState([
@@ -14,7 +15,7 @@ export default function StartPage() {
         { provider: "claude", personality: "default" }
     ]);
 
-    const memory = useGameMemoryStream();
+    const { memory, clearMemory } = useGameMemoryStream();
 
     // Update agent list when agentCount changes
     function handleAgentCountChange(e) {
@@ -24,12 +25,10 @@ export default function StartPage() {
         setAgents(prev => {
             const updated = [...prev];
 
-            // Add new agents if needed
             while (updated.length < count) {
                 updated.push({ provider: "openai", personality: "default" });
             }
 
-            // Remove extra agents
             return updated.slice(0, count);
         });
     }
@@ -43,8 +42,19 @@ export default function StartPage() {
         });
     }
 
-    async function handleStart() {
+    async function handleStartStop() {
+        // If already running → stop simulation
+        if (running) {
+            await axios.post("http://localhost:8080/ai/stop");
+            clearMemory();
+            setRunning(false);
+            return;
+        }
+
+        // Otherwise → start simulation
+        clearMemory();
         setLoading(true);
+        setRunning(true);
 
         const body = {
             simulationRequests: [
@@ -59,6 +69,7 @@ export default function StartPage() {
         };
 
         await axios.post("http://localhost:8080/ai/simulate", body);
+
         setLoading(false);
     }
 
@@ -107,10 +118,11 @@ export default function StartPage() {
                 </div>
             ))}
 
-            {/* Start button */}
-            <button onClick={handleStart} disabled={loading}>
-                {loading ? "Simulating..." : "Start Simulation"}
+            {/* Start/Stop button */}
+            <button onClick={handleStartStop} disabled={loading && !running}>
+                {loading ? "Simulating..." : running ? "Stop Simulation" : "Start Simulation"}
             </button>
+
 
             {/* Memory log */}
             <div style={{ marginTop: 20 }}>
@@ -123,17 +135,5 @@ export default function StartPage() {
         </div>
     );
 }
-
-//     return (
-//         <div>
-//             <button onClick={handleStart}>
-//                 {loading ? "Simulating..." : "Start"}
-//             </button>
-//
-//             <h2>Game Memory Stream</h2>
-//             <pre>{JSON.stringify(memory, null, 2)}</pre>
-//         </div>
-//     );
-// }
 
 

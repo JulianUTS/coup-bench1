@@ -11,7 +11,9 @@ import com.example.coup_bench.repo.CurrentGameRepository;
 import com.example.coup_bench.repo.InvalidGameRepository;
 import com.example.coup_bench.service.CoupService;
 import com.example.coup_bench.util.RepoUtil;
+import com.example.coup_bench.util.SimulationControlUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,6 +31,8 @@ import java.util.concurrent.ThreadLocalRandom;
 @RestController
 @RequestMapping("/ai")
 public class AiGameController {
+    @Autowired
+    SimulationControlUtil control;
 
     private final CoupService coup;
     private final AiGameRunner runner;
@@ -57,6 +61,13 @@ public class AiGameController {
         this.coup = coup;
         this.runner = runner;
         this.currentGame = currentGame;
+    }
+
+
+    @PostMapping("/stop")
+    public ResponseEntity<String> stopSimulation() {
+        control.cancel();
+        return ResponseEntity.ok("Simulation stopped");
     }
 
     @PostMapping("/simulate")

@@ -7,6 +7,7 @@ import com.example.coup_bench.model.Enums.ActionType;
 import com.example.coup_bench.model.Enums.GameState;
 import com.example.coup_bench.service.AiActionService;
 import com.example.coup_bench.service.CoupService;
+import com.example.coup_bench.util.SimulationControlUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
@@ -20,21 +21,36 @@ import java.util.function.Predicate;
 public class AiGameRunner {
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
+    @Autowired
+    SimulationControlUtil control;
+
     private final CoupService coup;
     private int memoryIndex = 0;
 
     private void pushMemory(Game game) {
         if (game.getGameMemory().isEmpty()) return;
         if (game.getGameMemory().size() == memoryIndex) return;
-        while (memoryIndex < game.getGameMemory().size()) {
-            String entry = game.getGameMemory().get(memoryIndex);
+        if (control.isCancelled()){
+            String entry = game.getGameMemory().getLast();
 
             Map<String, Object> json = new HashMap<>();
             json.put("text", entry);
 
             messagingTemplate.convertAndSend("/topic/game-memory", (Object) json);
-            this.memoryIndex++;
+
+        } else{
+            while (memoryIndex < game.getGameMemory().size()) {
+                String entry = game.getGameMemory().get(memoryIndex);
+
+                Map<String, Object> json = new HashMap<>();
+                json.put("text", entry);
+
+                messagingTemplate.convertAndSend("/topic/game-memory", (Object) json);
+                this.memoryIndex++;
+            }
         }
+
+
     }
 
 
@@ -45,9 +61,17 @@ public class AiGameRunner {
     }
 
     public void runGame(Game game) {
+        control.reset();
+        memoryIndex = 0;
         pushMemory(game);
         while(!gameFinished(game) && !gameWaitingForHuman(game)) {
             //System.out.println(game.getState().toString());
+            if (control.isCancelled()) {
+                game.logGameMemory("Game cancelled.");
+                pushMemory(game);
+                return; // exit early
+            }
+
             nextMove(game);
         }
     }
@@ -63,7 +87,7 @@ public class AiGameRunner {
             case NEXT_TURN -> coup.nextTurn(game);
             case ENDGAME -> coup.endGame(game);
         }
-        pushMemory(game);
+        if (!control.isCancelled()) pushMemory(game);
     }
 
     public boolean gameFinished(Game game) {

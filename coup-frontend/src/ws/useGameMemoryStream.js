@@ -5,6 +5,10 @@ import SockJS from "sockjs-client";
 export default function useGameMemoryStream() {
     const [memory, setMemory] = useState([]);
 
+    function clearMemory() {
+        setMemory([]);
+    }
+
     useEffect(() => {
         const socket = new SockJS("http://localhost:8080/ws");
 
@@ -31,7 +35,7 @@ export default function useGameMemoryStream() {
         return () => client.deactivate();
     }, []);
 
-    return memory;
+    return { memory, clearMemory };
 }
 
 
