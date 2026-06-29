@@ -83,71 +83,166 @@ export default function StartPage() {
     }
 
     return (
-        <div style={{ padding: 20 }}>
-            <h2>Simulation Setup</h2>
+        <div style={{
+            padding: "32px",
+            maxWidth: "900px",
+            margin: "0 auto",
+            fontFamily: "Inter, sans-serif",
+            color: "#1F2937"
+        }}>
 
-            {/* Number of agents */}
-            <div style={{ marginBottom: 20 }}>
-                <label>Number of Agents: </label>
-                <select value={agentCount} onChange={handleAgentCountChange}>
+            <h2 style={{
+                fontSize: "30px",
+                marginBottom: "20px",
+                fontWeight: 700,
+                color: "#3B82F6"
+            }}>
+                AI Coup Simulation
+            </h2>
+
+            {/* Agent Count */}
+            <div style={{
+                marginBottom: "24px",
+                padding: "16px",
+                borderRadius: "10px",
+                background: "#F3F4F6",
+                border: "1px solid #E5E7EB"
+            }}>
+                <label style={{ fontWeight: 600 }}>Number of Agents:</label>
+                <select
+                    value={agentCount}
+                    onChange={handleAgentCountChange}
+                    style={{
+                        marginLeft: "12px",
+                        padding: "8px 12px",
+                        borderRadius: "6px",
+                        border: "1px solid #CBD5E1",
+                        fontSize: "14px",
+                        background: "white"
+                    }}
+                >
                     {[2, 3, 4, 5].map(n => (
                         <option key={n} value={n}>{n}</option>
                     ))}
                 </select>
             </div>
 
-            {/* Agent rows */}
-            {agents.map((agent, i) => (
-                <div key={i} style={{ marginBottom: 15, padding: 10, border: "1px solid #ccc", borderRadius: 6 }}>
-                    <strong>Agent {i + 1}</strong>
+            {/* Agent Grid */}
+            <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+                gap: "16px"
+            }}>
+                {agents.map((agent, i) => (
+                    <div key={i} style={{
+                        padding: "16px",
+                        borderRadius: "12px",
+                        border: "1px solid #E5E7EB",
+                        background: "white",
+                        boxShadow: "0 4px 8px rgba(0,0,0,0.08)"
+                    }}>
+                        <strong style={{ fontSize: "17px", color: "#3B82F6" }}>
+                            Agent {i + 1}
+                        </strong>
 
-                    <div style={{ marginTop: 8 }}>
-                        <label>Provider: </label>
-                        <select
-                            value={agent.provider}
-                            onChange={(e) => updateAgent(i, "provider", e.target.value)}
-                        >
-                            {PROVIDERS.map(p => {
-                                const isTaken = agents.some((a, idx) => idx !== i && a.provider === p);
-                                return (
-                                    <option key={p} value={p} disabled={isTaken}>
-                                        {p}
-                                    </option>
-                                );
-                            })}
-                        </select>
+                        <div style={{ marginTop: "12px" }}>
+                            <label style={{ fontWeight: 500 }}>Provider:</label>
+                            <select
+                                value={agent.provider}
+                                onChange={(e) => updateAgent(i, "provider", e.target.value)}
+                                style={{
+                                    width: "100%",
+                                    marginTop: "6px",
+                                    padding: "8px 10px",
+                                    borderRadius: "6px",
+                                    border: "1px solid #CBD5E1",
+                                    fontSize: "14px",
+                                    background: "white"
+                                }}
+                            >
+                                {PROVIDERS.map(p => {
+                                    const isTaken = agents.some((a, idx) => idx !== i && a.provider === p);
+                                    return (
+                                        <option key={p} value={p} disabled={isTaken}>
+                                            {p}
+                                        </option>
+                                    );
+                                })}
+                            </select>
+                        </div>
+
+                        <div style={{ marginTop: "12px" }}>
+                            <label style={{ fontWeight: 500 }}>Personality:</label>
+                            <select
+                                value={agent.personality}
+                                onChange={(e) => updateAgent(i, "personality", e.target.value)}
+                                style={{
+                                    width: "100%",
+                                    marginTop: "6px",
+                                    padding: "8px 10px",
+                                    borderRadius: "6px",
+                                    border: "1px solid #CBD5E1",
+                                    fontSize: "14px",
+                                    background: "white"
+                                }}
+                            >
+                                {PERSONALITIES.map(p => (
+                                    <option key={p} value={p}>{p}</option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
+                ))}
+            </div>
 
-                    <div style={{ marginTop: 8 }}>
-                        <label>Personality: </label>
-                        <select
-                            value={agent.personality}
-                            onChange={(e) => updateAgent(i, "personality", e.target.value)}
-                        >
-                            {PERSONALITIES.map(p => (
-                                <option key={p} value={p}>{p}</option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-            ))}
-
-            {/* Start/Stop button */}
-            <button onClick={handleStartStop} disabled={loading && !running}>
-                {loading ? "Simulating..." : running ? "Stop Simulation" : "Start Simulation"}
+            {/* Start/Stop Button */}
+            <button
+                onClick={handleStartStop}
+                disabled={loading && !running}
+                style={{
+                    marginTop: "28px",
+                    padding: "14px 22px",
+                    fontSize: "16px",
+                    fontWeight: 600,
+                    borderRadius: "8px",
+                    border: "none",
+                    cursor: "pointer",
+                    background: running ? "#EF4444" : "#3B82F6",
+                    color: "white",
+                    boxShadow: "0 3px 6px rgba(0,0,0,0.15)",
+                    transition: "0.2s"
+                }}
+            >
+                {loading ? "In progress... Click to Stop" : running ? "Restart Simulation" : "Start Simulation"}
             </button>
 
+            {/* Memory Log */}
+            <div style={{
+                marginTop: "32px",
+                padding: "16px",
+                background: "#F9FAFB",
+                borderRadius: "10px",
+                border: "1px solid #E5E7EB",
+                maxHeight: "400px",
+                overflowY: "auto"
+            }}>
+                <h3 style={{ marginBottom: "12px", fontSize: "20px", color: "#3B82F6" }}>
+                    Game Log
+                </h3>
 
-            {/* Memory log */}
-            <div style={{ marginTop: 20 }}>
                 {memory.map((m, i) => (
-                    <div key={i} style={{ marginBottom: 6 }}>
+                    <div key={i} style={{
+                        padding: "8px 0",
+                        borderBottom: "1px solid #E5E7EB",
+                        fontSize: "15px"
+                    }}>
                         {m}
                     </div>
                 ))}
             </div>
         </div>
     );
+
 }
 
 
