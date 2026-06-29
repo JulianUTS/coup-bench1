@@ -30,15 +30,7 @@ public class AiGameRunner {
     private void pushMemory(Game game) {
         if (game.getGameMemory().isEmpty()) return;
         if (game.getGameMemory().size() == memoryIndex) return;
-        if (control.isCancelled()){
-            String entry = game.getGameMemory().getLast();
-
-            Map<String, Object> json = new HashMap<>();
-            json.put("text", entry);
-
-            messagingTemplate.convertAndSend("/topic/game-memory", (Object) json);
-
-        } else{
+        if (!control.isCancelled()){
             while (memoryIndex < game.getGameMemory().size()) {
                 String entry = game.getGameMemory().get(memoryIndex);
 
@@ -53,6 +45,10 @@ public class AiGameRunner {
 
     }
 
+    private void pushSnapshot(Game game) {
+        messagingTemplate.convertAndSend("/topic/turn-snapshot", game.getGameStats().getTurnSnapshotLog().getLast());
+    }
+
 
 
 
@@ -64,11 +60,10 @@ public class AiGameRunner {
         control.reset();
         memoryIndex = 0;
         pushMemory(game);
+        pushSnapshot(game);
         while(!gameFinished(game) && !gameWaitingForHuman(game)) {
             //System.out.println(game.getState().toString());
             if (control.isCancelled()) {
-                game.logGameMemory("Game cancelled.");
-                pushMemory(game);
                 return; // exit early
             }
 
@@ -88,6 +83,9 @@ public class AiGameRunner {
             case ENDGAME -> coup.endGame(game);
         }
         if (!control.isCancelled()) pushMemory(game);
+        if(gameState == GameState.NEXT_TURN){
+            pushSnapshot(game);
+        }
     }
 
     public boolean gameFinished(Game game) {

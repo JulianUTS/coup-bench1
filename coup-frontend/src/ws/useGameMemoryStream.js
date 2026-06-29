@@ -4,10 +4,17 @@ import SockJS from "sockjs-client";
 
 export default function useGameMemoryStream() {
     const [memory, setMemory] = useState([]);
+    const [summary, setSummary] = useState([]);
+
 
     function clearMemory() {
         setMemory([]);
     }
+
+    function clearSummary() {
+        setSummary([]);
+    }
+
 
     useEffect(() => {
         const socket = new SockJS("http://localhost:8080/ws");
@@ -24,6 +31,12 @@ export default function useGameMemoryStream() {
 
                     setMemory((prev) => [...prev, newEntry.text]);
                 });
+
+                client.subscribe("/topic/turn-snapshot", (msg) => {
+                    const snap = JSON.parse(msg.body);
+                    setSummary(prev => [...prev, snap]);
+                });
+
             },
             onStompError: (frame) => {
                 console.error("Broker error:", frame.headers["message"]);
@@ -35,7 +48,7 @@ export default function useGameMemoryStream() {
         return () => client.deactivate();
     }, []);
 
-    return { memory, clearMemory };
+    return { memory, clearMemory, summary, clearSummary };
 }
 
 

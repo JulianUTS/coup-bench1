@@ -15,7 +15,9 @@ export default function StartPage() {
         { provider: "claude", personality: "default" }
     ]);
 
-    const { memory, clearMemory } = useGameMemoryStream();
+    const { memory, clearMemory, summary, clearSummary } = useGameMemoryStream();
+
+
 
     // Update agent list when agentCount changes
     function handleAgentCountChange(e) {
@@ -56,12 +58,14 @@ export default function StartPage() {
         if (running) {
             await axios.post("http://localhost:8080/ai/stop");
             clearMemory();
+            clearSummary();
             setRunning(false);
             return;
         }
 
         // Otherwise → start simulation
         clearMemory();
+        clearSummary();
         setLoading(true);
         setRunning(true);
 
@@ -240,6 +244,136 @@ export default function StartPage() {
                     </div>
                 ))}
             </div>
+            {/* Turn Snapshots */}
+
+                <div style={{
+                    marginTop: "32px",
+                    padding: "16px",
+                    background: "#F9FAFB",
+                    borderRadius: "10px",
+                    border: "1px solid #E5E7EB",
+                    maxHeight: "400px",
+                    overflowY: "auto"
+                }}>
+                    <h3 style={{
+                        fontSize: "22px",
+                        color: "#3B82F6",
+                        marginBottom: "16px"
+                    }}>
+                        Turn Snapshots
+                    </h3>
+
+                    {summary.map((snap, i) => (
+                        <div key={i} style={{
+                            marginBottom: "20px",
+                            padding: "16px",
+                            background: "white",
+                            borderRadius: "10px",
+                            border: "1px solid #E5E7EB",
+                            boxShadow: "0 2px 4px rgba(0,0,0,0.05)"
+                        }}>
+
+                            <strong style={{
+                                fontSize: "18px",
+                                color: "#3B82F6"
+                            }}>
+                                Turn {snap.turnNumber}
+                            </strong>
+
+                            <div style={{ marginTop: "10px" }}>
+                                {/* Action */}
+                                <div style={{ marginTop: "10px" }}>
+                                    <strong>Action:</strong>
+                                    {snap.action ? (
+                                        <div style={{ marginTop: "6px" }}>
+                                            <div><strong>Player:</strong> {snap.action.playerId}</div>
+                                            <div><strong>Action:</strong> {snap.action.action}</div>
+                                            <div><strong>Target:</strong> {snap.action.targetId || "None"}</div>
+                                            <div><strong>Bluff:</strong> {snap.action.actionIsBluff ? "Yes" : "No"}</div>
+                                        </div>
+                                    ) : (
+                                        <div>None</div>
+                                    )}
+                                </div>
+
+                                {/* Block */}
+                                <div style={{ marginTop: "10px" }}>
+                                    <strong>Block:</strong>
+                                    {snap.block ? (
+                                        <div style={{ marginTop: "6px" }}>
+                                            <div><strong>Player:</strong> {snap.block.playerId}</div>
+                                            <div><strong>Action:</strong> {snap.block.action}</div>
+                                            <div><strong>Target:</strong> {snap.block.targetId || "None"}</div>
+                                            <div><strong>Bluff:</strong> {snap.block.actionIsBluff ? "Yes" : "No"}</div>
+                                        </div>
+                                    ) : (
+                                        <div>None</div>
+                                    )}
+                                </div>
+
+                                {/* Challenge */}
+                                <div style={{ marginTop: "10px" }}>
+                                    <strong>Challenge:</strong>
+                                    {snap.challenge ? (
+                                        <div style={{ marginTop: "6px" }}>
+                                            <div><strong>Player:</strong> {snap.challenge.playerId}</div>
+                                            <div><strong>Action:</strong> {snap.challenge.action}</div>
+                                            <div><strong>Target:</strong> {snap.challenge.targetId || "None"}</div>
+                                            <div><strong>Bluff:</strong> {snap.challenge.actionIsBluff ? "Yes" : "No"}</div>
+                                        </div>
+                                    ) : (
+                                        <div>None</div>
+                                    )}
+                                </div>
+
+                            </div>
+
+                            <div style={{
+                                marginTop: "16px",
+                                display: "grid",
+                                gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+                                gap: "12px"
+                            }}>
+                                {Object.keys(snap.coins).map(playerId => (
+                                    <div key={playerId} style={{
+                                        padding: "12px",
+                                        background: "#F9FAFB",
+                                        borderRadius: "8px",
+                                        border: "1px solid #E5E7EB"
+                                    }}>
+                                        <strong style={{ color: "#3B82F6" }}>{playerId}</strong>
+
+                                        <div>Coins: {snap.coins[playerId]}</div>
+                                        <div>Influence: {snap.influence[playerId]}</div>
+
+                                        <div style={{ marginTop: "6px" }}>
+                                            Cards:
+                                            {snap.cards[playerId].map((c, idx) => (
+                                                <div key={idx} style={{
+                                                    padding: "4px 6px",
+                                                    background: "#E0F2FE",
+                                                    borderRadius: "6px",
+                                                    marginTop: "4px",
+                                                    fontSize: "13px"
+                                                }}>
+                                                    {c}
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div style={{ marginTop: "6px" }}>
+                                            Alive: {snap.aliveStatus[playerId] ? "Yes" : "No"}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                        </div>
+                    ))}
+                </div>
+
+
+
         </div>
     );
 
