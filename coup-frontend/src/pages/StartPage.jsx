@@ -25,13 +25,22 @@ export default function StartPage() {
         setAgents(prev => {
             const updated = [...prev];
 
+            // Add new agents with unused providers
             while (updated.length < count) {
-                updated.push({ provider: "openai", personality: "default" });
+                const usedProviders = updated.map(a => a.provider);
+                const available = PROVIDERS.find(p => !usedProviders.includes(p));
+
+                updated.push({
+                    provider: available || PROVIDERS[0],
+                    personality: "default"
+                });
             }
 
+            // Remove extra agents
             return updated.slice(0, count);
         });
     }
+
 
     // Update provider/personality for a specific agent
     function updateAgent(index, field, value) {
@@ -81,7 +90,7 @@ export default function StartPage() {
             <div style={{ marginBottom: 20 }}>
                 <label>Number of Agents: </label>
                 <select value={agentCount} onChange={handleAgentCountChange}>
-                    {[2, 3, 4, 5, 6].map(n => (
+                    {[2, 3, 4, 5].map(n => (
                         <option key={n} value={n}>{n}</option>
                     ))}
                 </select>
@@ -98,9 +107,14 @@ export default function StartPage() {
                             value={agent.provider}
                             onChange={(e) => updateAgent(i, "provider", e.target.value)}
                         >
-                            {PROVIDERS.map(p => (
-                                <option key={p} value={p}>{p}</option>
-                            ))}
+                            {PROVIDERS.map(p => {
+                                const isTaken = agents.some((a, idx) => idx !== i && a.provider === p);
+                                return (
+                                    <option key={p} value={p} disabled={isTaken}>
+                                        {p}
+                                    </option>
+                                );
+                            })}
                         </select>
                     </div>
 
